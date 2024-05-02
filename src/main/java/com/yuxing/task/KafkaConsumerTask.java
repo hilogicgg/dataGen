@@ -20,6 +20,7 @@ package com.yuxing.task;
 import org.apache.flink.api.common.JobExecutionResult;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.api.common.serialization.SimpleStringSchema;
+import org.apache.flink.api.java.utils.ParameterTool;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
 import org.apache.flink.connector.kafka.source.reader.deserializer.KafkaRecordDeserializationSchema;
@@ -28,31 +29,38 @@ import org.apache.kafka.clients.consumer.OffsetResetStrategy;
 
 public class KafkaConsumerTask extends AbstractFlinkBaseTask {
 
+    public KafkaConsumerTask(ParameterTool parameters) throws Exception {
+        super(parameters);
+    }
+
     @Override
-    public JobExecutionResult execute() throws Exception {
+    public JobExecutionResult execute(String jobName) throws Exception {
         SimpleStringSchema deserializationSchema = new SimpleStringSchema();
         KafkaSource<String> kafkaSource =
                 KafkaSource.<String>builder()
                         // 指定kafka的地址
-                        .setBootstrapServers("hadoop001:9092,hadoop002:9092,hadoop003:9093")
+                        .setBootstrapServers(parameters.get("kafka.bootstrap.servers"))
                         // 指定deserialization schema
                         .setDeserializer(
                                 KafkaRecordDeserializationSchema.valueOnly(deserializationSchema))
                         // 指定消费的group id
-                        .setGroupId("yuxing")
+                        .setGroupId(parameters.get("kafka.consumer.group"))
                         // 指定消费offset的策略
                         .setStartingOffsets(
                                 OffsetsInitializer.committedOffsets(OffsetResetStrategy.EARLIEST))
                         // 指定offset自动commit
-                        .setProperty("commit.offsets.on.checkpoint", "true")
+                        .setProperty(
+                                "commit.offsets.on.checkpoint",
+                                parameters.get("kafka.commit.on.checkpoint"))
                         // 设置监听的topic
-                        .setTopics("yuxing")
+                        .setTopics(parameters.get("kafka.topics"))
                         .build();
 
-        DataStreamSource<String> kafkaDataStreamSource = env.fromSource(kafkaSource, WatermarkStrategy.noWatermarks(), "kafka-source");
+        DataStreamSource<String> kafkaDataStreamSource =
+                env.fromSource(kafkaSource, WatermarkStrategy.noWatermarks(), "kafka-source");
 
         kafkaDataStreamSource.print();
 
-        return env.execute();
+        return env.execute(jobName);
     }
 }

@@ -19,24 +19,19 @@ package com.yuxing.task;
 
 import org.apache.flink.api.common.JobExecutionResult;
 
-/**
- * Flink base task interface.
- */
+/** Flink base task interface. */
 public interface FlinkBaseTask {
 
-    /**
-     * Create flink execution environment.
-     */
+    /** Create flink execution environment. */
     void createEnv();
 
-    /**
-     * Initialize flink execution environment
-     */
+    /** Initialize flink execution environment */
     void initEnv();
 
     /**
      * Execute streaming job
+     *
      * @return flink job execution result
      */
-    JobExecutionResult execute() throws Exception;
+    JobExecutionResult execute(String jobName) throws Exception;
 }

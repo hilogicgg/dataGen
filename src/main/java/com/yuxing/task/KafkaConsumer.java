@@ -60,7 +60,8 @@ public class KafkaConsumer {
                         .setTopics("yuxing")
                         .build();
 
-        DataStreamSource<String> kafkaDataStreamSource = env.fromSource(kafkaSource, WatermarkStrategy.noWatermarks(), "kafka-source");
+        DataStreamSource<String> kafkaDataStreamSource =
+                env.fromSource(kafkaSource, WatermarkStrategy.noWatermarks(), "kafka-source");
 
         kafkaDataStreamSource.print();
 

@@ -17,14 +17,29 @@
 
 package com.yuxing.task;
 
+import org.apache.flink.api.java.utils.ParameterTool;
 import org.apache.flink.streaming.api.CheckpointingMode;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 
 import java.lang.reflect.Constructor;
 
+import static com.yuxing.task.FlinkTaskOptions.CHECKPOINT_INTERVAL;
+import static com.yuxing.task.FlinkTaskOptions.CLASS_NAME;
+import static com.yuxing.task.FlinkTaskOptions.CONFIG_PATH;
+import static com.yuxing.task.FlinkTaskOptions.DEFAULT_CHECKPOINT_INTERVAL;
+import static com.yuxing.task.FlinkTaskOptions.DEFAULT_PARALLELISM;
+import static com.yuxing.task.FlinkTaskOptions.JOB_NAME;
+import static com.yuxing.task.FlinkTaskOptions.PARALLELISM;
+
 public abstract class AbstractFlinkBaseTask implements FlinkBaseTask {
 
     protected StreamExecutionEnvironment env;
+
+    protected final ParameterTool parameters;
+
+    public AbstractFlinkBaseTask(ParameterTool parameters) throws Exception {
+        this.parameters = parameters;
+    }
 
     @Override
     public void createEnv() {
@@ -35,17 +50,26 @@ public abstract class AbstractFlinkBaseTask implements FlinkBaseTask {
 
     @Override
     public void initEnv() {
-        env.setParallelism(3);
-        env.enableCheckpointing(1000 * 10, CheckpointingMode.EXACTLY_ONCE);
+        String parallelism = parameters.get(PARALLELISM, DEFAULT_PARALLELISM);
+        String checkpointInterval =
+                parameters.get(CHECKPOINT_INTERVAL, DEFAULT_CHECKPOINT_INTERVAL);
+        env.setParallelism(Integer.parseInt(parallelism));
+        env.enableCheckpointing(
+                1000 * Long.parseLong(checkpointInterval), CheckpointingMode.EXACTLY_ONCE);
     }
 
     public static void main(String[] args) throws Exception {
-        String className = "com.yuxing.task.KafkaConsumerTask";
+        ParameterTool commandArgs = ParameterTool.fromArgs(args);
+        String className = commandArgs.get(CLASS_NAME);
+        String jobName = commandArgs.get(JOB_NAME);
+        String configFile = commandArgs.get(CONFIG_PATH);
+        ParameterTool configFileArgs = ParameterTool.fromPropertiesFile(configFile);
+        ParameterTool parameters = configFileArgs.mergeWith(commandArgs);
         Class<?> clazz = Class.forName(className);
-        Constructor<?> constructor = clazz.getConstructor();
-        FlinkBaseTask task = (FlinkBaseTask) constructor.newInstance();
+        Constructor<?> constructor = clazz.getConstructor(ParameterTool.class);
+        AbstractFlinkBaseTask task = (AbstractFlinkBaseTask) constructor.newInstance(parameters);
         task.createEnv();
         task.initEnv();
-        task.execute();
+        task.execute(jobName);
     }
 }

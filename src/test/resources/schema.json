@@ -1,0 +1,33 @@
+{
+  "schema": {
+    "string_column": "string",
+    "int_column": "int"
+  },
+  "mode": {
+    "string": "template",
+    "int": "range"
+  },
+  "range": {
+    "int": {
+      "min": 1,
+      "max": 100
+    },
+    "string": {
+      "min": 1,
+      "max": 100
+    }
+  },
+  "template": {
+    "string": [
+      "tyrantlcufier",
+      "yuxing"
+    ],
+    "int": [
+      1,
+      3,
+      5,
+      7,
+      9
+    ]
+  }
+}

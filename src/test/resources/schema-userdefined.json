@@ -1,0 +1,19 @@
+{
+  "schema": {
+    "name": "string",
+    "age": "int"
+  },
+  "mode": {
+    "string": "template",
+    "int": "range"
+  },
+  "template": {
+    "string": ["tyrantlucifer", "yuxing", "zuomeimei"]
+  },
+  "range": {
+    "int": {
+      "min": 1,
+      "max": 100
+    }
+  }
+}

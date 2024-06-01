@@ -27,14 +27,16 @@ public class KafkaProducerTest {
 
     @Test
     public void testProducer() throws Exception {
-        KafkaRecordSerializationSchema<String> kafkaSerializationSchema = KafkaRecordSerializationSchema.builder()
-                .setTopic("yuxing")
-                .setKafkaValueSerializer(StringSerializer.class)
-                .build();
-        KafkaSink<String> kafkaSink = KafkaSink.<String>builder()
-                .setDeliveryGuarantee(DeliveryGuarantee.EXACTLY_ONCE)
-                .setBootstrapServers("hadoop001:9092,hadoop002:9092,hadoop003:9093")
-                .setRecordSerializer(kafkaSerializationSchema)
-                .build();
+        KafkaRecordSerializationSchema<String> kafkaSerializationSchema =
+                KafkaRecordSerializationSchema.builder()
+                        .setTopic("yuxing")
+                        .setKafkaValueSerializer(StringSerializer.class)
+                        .build();
+        KafkaSink<String> kafkaSink =
+                KafkaSink.<String>builder()
+                        .setDeliveryGuarantee(DeliveryGuarantee.EXACTLY_ONCE)
+                        .setBootstrapServers("hadoop001:9092,hadoop002:9092,hadoop003:9093")
+                        .setRecordSerializer(kafkaSerializationSchema)
+                        .build();
     }
 }
